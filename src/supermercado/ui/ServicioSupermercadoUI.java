@@ -1,26 +1,13 @@
 package supermercado.ui;
 
 import supermercado.enums.CategoriaOferta;
-import supermercado.enums.Medida;
 import supermercado.excepciones.DatoInvalidoException;
 import supermercado.excepciones.StockInsuficienteException;
 import supermercado.modelo.Boleta;
 import supermercado.modelo.Comprador;
-import supermercado.modelo.Lacteo;
-import supermercado.modelo.Limpieza;
 import supermercado.modelo.Producto;
-import supermercado.modelo.Verdura;
 import supermercado.sistema.ControladorSupermercado;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStreamWriter;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 public class ServicioSupermercadoUI {
 
@@ -42,33 +29,18 @@ public class ServicioSupermercadoUI {
         return new ArrayList<>(controlador.getRegistroBoletas());
     }
 
-    public void agregarProducto(String nombre, double precio, int stock, Medida medida,
-                                String tipo, boolean atributo) {
-        if (nombre == null || nombre.trim().isEmpty()) {
-            throw new DatoInvalidoException("El nombre del producto es obligatorio.");
-        }
-        if (!Double.isFinite(precio) || precio < 1) {
-            throw new DatoInvalidoException("El precio debe ser un número finito mayor o igual a $1.");
-        }
-        if (stock < 0 || medida == null) {
-            throw new DatoInvalidoException("Revise el stock y la unidad de medida.");
-        }
+    public ArrayList<Producto> productosRankeados() {
+        ArrayList<Producto> lista = productos();
+        lista.sort((producto1, producto2) -> Double.compare(
+                producto2.obtenerCriterioRanking(), producto1.obtenerCriterioRanking()));
+        return lista;
+    }
 
-        String id = ControladorSupermercado.generarIdProducto();
-        Producto producto;
-        switch (tipo) {
-            case "Lácteo":
-                producto = new Lacteo(id, nombre.trim(), precio, stock, medida, atributo);
-                break;
-            case "Verdura":
-                producto = new Verdura(id, nombre.trim(), precio, stock, medida, atributo);
-                break;
-            default:
-                producto = new Limpieza(id, nombre.trim(), precio, stock, medida, atributo);
-                break;
-        }
-        controlador.getInventarioTienda().agregarProducto(producto);
-        guardar();
+    public ArrayList<Comprador> compradoresRankeados() {
+        ArrayList<Comprador> lista = compradores();
+        lista.sort((comprador1, comprador2) -> Double.compare(
+                comprador2.obtenerCriterioRanking(), comprador1.obtenerCriterioRanking()));
+        return lista;
     }
 
     public void agregarComprador(String rut, String alias) {
@@ -104,26 +76,6 @@ public class ServicioSupermercadoUI {
         controlador.getRegistroBoletas().add(boleta);
         guardar();
         return boleta;
-    }
-
-    public void exportarInventarioJson(File destino) throws IOException {
-        ArrayList<Map<String, Object>> filas = new ArrayList<>();
-        for (Producto producto : productos()) {
-            Map<String, Object> fila = new LinkedHashMap<>();
-            fila.put("id", producto.getIdProducto());
-            fila.put("nombre", producto.getDenominacion());
-            fila.put("tipo", producto.getClass().getSimpleName());
-            fila.put("precio", producto.calcularPrecio());
-            fila.put("stock", producto.getStock());
-            fila.put("unidad", producto.getUnidad().toString());
-            fila.put("vendidos", producto.getVendidos());
-            filas.add(fila);
-        }
-        Gson gson = new GsonBuilder().setPrettyPrinting().create();
-        try (OutputStreamWriter escritor = new OutputStreamWriter(
-                new FileOutputStream(destino), StandardCharsets.UTF_8)) {
-            gson.toJson(filas, escritor);
-        }
     }
 
     public void guardar() {

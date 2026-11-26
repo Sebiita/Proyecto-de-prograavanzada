@@ -15,6 +15,7 @@ public class InicioVista extends BaseFrame {
     private static final String PRODUCTOS = "productos";
     private static final String COMPRADORES = "compradores";
     private static final String VENTAS = "ventas";
+    private static final String RANKINGS = "rankings";
 
     public InicioVista(ControladorSupermercado controlador) {
         super("Supermercado | Inicio", controlador);
@@ -38,6 +39,8 @@ public class InicioVista extends BaseFrame {
             new CompradoresVista(controlador).mostrar();
         } else if (VENTAS.equals(vista)) {
             new VentasVista(controlador).mostrar();
+        } else if (RANKINGS.equals(vista)) {
+            new RankingsVista(controlador).mostrar();
         }
     }
 

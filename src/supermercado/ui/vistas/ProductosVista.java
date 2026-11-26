@@ -9,7 +9,7 @@ public class ProductosVista extends BaseFrame {
     public ProductosVista(ControladorSupermercado controlador) {
         super("Supermercado | Productos", controlador);
         PanelProductos productos = new PanelProductos(servicio);
-        productos.actualizar();
+        productos.cargarTabla();
         agregarContenido(productos);
     }
 

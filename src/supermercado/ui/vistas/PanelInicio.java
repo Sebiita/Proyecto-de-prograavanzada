@@ -61,11 +61,12 @@ public class PanelInicio extends PanelBase {
         recientes.add(tituloTabla, BorderLayout.NORTH);
         recientes.add(new JScrollPane(tabla), BorderLayout.CENTER);
 
-        JPanel accesos = new JPanel(new GridLayout(1, 3, 12, 0));
+        JPanel accesos = new JPanel(new GridLayout(1, 4, 10, 0));
         accesos.setOpaque(false);
-        accesos.add(acceso("Revisar inventario", "Consultar stock y exportar datos", "productos", navegar));
+        accesos.add(acceso("Revisar inventario", "Consultar stock y productos", "productos", navegar));
         accesos.add(acceso("Administrar compradores", "Agregar y buscar clientes", "compradores", navegar));
         accesos.add(acceso("Registrar una venta", "Crear boleta y descontar stock", "ventas", navegar));
+        accesos.add(acceso("Ver rankings", "Productos y compradores destacados", "rankings", navegar));
         centro.add(metricas, BorderLayout.NORTH);
         centro.add(recientes, BorderLayout.CENTER);
         centro.add(accesos, BorderLayout.SOUTH);

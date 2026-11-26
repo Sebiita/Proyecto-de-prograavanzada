@@ -170,4 +170,5 @@ public class PanelVentas extends PanelBase {
                     JOptionPane.WARNING_MESSAGE);
         }
     }
+
 }

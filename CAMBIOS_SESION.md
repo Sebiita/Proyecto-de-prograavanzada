@@ -26,12 +26,12 @@ Además, se refactorizó el código para eliminar la búsqueda de comprador dupl
 
 | Archivo | Tipo de cambio |
 |---|---|
-| `src/cl/duocuc/supermercado/sistema/ControladorSupermercado.java` | Modificado |
-| `src/cl/duocuc/supermercado/sistema/GuardadoSeguro.java` | Modificado |
-| `src/cl/duocuc/supermercado/modelo/Comprador.java` | Modificado |
-| `src/cl/duocuc/supermercado/modelo/Producto.java` | Modificado |
-| `src/cl/duocuc/supermercado/modelo/Boleta.java` | Modificado |
-| `src/cl/duocuc/supermercado/util/Validador.java` | Nuevo |
+| `src/supermercado/sistema/ControladorSupermercado.java` | Modificado |
+| `src/supermercado/sistema/GuardadoSeguro.java` | Modificado |
+| `src/supermercado/modelo/Comprador.java` | Modificado |
+| `src/supermercado/modelo/Producto.java` | Modificado |
+| `src/supermercado/modelo/Boleta.java` | Modificado |
+| `src/supermercado/util/Validador.java` | Nuevo |
 | `uml_proyecto_final.drawio` | Nuevo |
 
 ---
@@ -386,9 +386,9 @@ public void procesarPago() {
 ### 4.6 `Validador.java` (nuevo)
 
 ```java
-package cl.duocuc.supermercado.util;
+package supermercado.util;
 
-import cl.duocuc.supermercado.excepciones.DatoInvalidoException;
+import supermercado.excepciones.DatoInvalidoException;
 
 public final class Validador {
 

@@ -13,8 +13,8 @@
 **Motivación:** La sincronización anterior de contadores usaba extracción de strings (`substring`, `Math.max`) para calcular el siguiente ID a partir de los objetos cargados. Funcionaba, pero era una solución demasiado sofisticada para el nivel del curso y podía delatar uso de IA. Se reemplazó por una persistencia simple en archivo de texto, algo que se enseña en cursos básicos de Java.
 
 **Archivos modificados:**
-- `src/cl/duocuc/supermercado/sistema/ControladorSupermercado.java`
-- `src/cl/duocuc/supermercado/sistema/GuardadoSeguro.java`
+- `src/supermercado/sistema/ControladorSupermercado.java`
+- `src/supermercado/sistema/GuardadoSeguro.java`
 
 **Cambios en `ControladorSupermercado.java`:**
 - Eliminado el método `sincronizarContadores()`.
@@ -78,7 +78,7 @@ Donde cada línea corresponde a:
 **Motivación:** La opción de ordenar por nombre usaba una expresión lambda (`Comparator.comparing(p -> p.getDenominacion().toLowerCase())`), que es una característica avanzada de Java 8+. Durante la revisión se decidió eliminar esta opción para simplificar el código y evitar tener que explicar lambdas en la presentación oral.
 
 **Archivo modificado:**
-- `src/cl/duocuc/supermercado/sistema/ControladorSupermercado.java`
+- `src/supermercado/sistema/ControladorSupermercado.java`
 
 **Cambios realizados:**
 - Eliminada la opción `"1. Por nombre"` del menú interno de `ordenarProductos()`.
