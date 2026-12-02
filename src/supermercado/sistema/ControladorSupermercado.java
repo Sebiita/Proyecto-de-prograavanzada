@@ -1,6 +1,5 @@
 package supermercado.sistema;
 
-import supermercado.enums.CategoriaOferta;
 import supermercado.enums.Medida;
 import supermercado.excepciones.CompradorNoEncontradoException;
 import supermercado.excepciones.DatoInvalidoException;
@@ -15,7 +14,11 @@ import supermercado.modelo.Producto;
 import supermercado.modelo.Verdura;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Scanner;
+import java.text.Normalizer;
 
 public class ControladorSupermercado {
 
@@ -120,58 +123,182 @@ public class ControladorSupermercado {
     }
 
     public void precargarDatos() {
+        boolean huboCambios = false;
+        int compradoresIniciales = clientes.size();
 
-        Producto p1 = new Lacteo(generarIdProducto(), "Leche Entera", 1200, 20, Medida.LITRO, true);
-        Producto p2 = new Lacteo(generarIdProducto(), "Yogur Natural", 800, 15, Medida.UNIDAD, true);
-        Producto p7 = new Lacteo(generarIdProducto(), "Queso Fresco", 3500, 10, Medida.KILOGRAMO, true);
-        Producto p3 = new Verdura(generarIdProducto(), "Zanahoria", 500, 30, Medida.KILOGRAMO, false);
-        Producto p4 = new Verdura(generarIdProducto(), "Manzana Organica", 1200, 25, Medida.KILOGRAMO, true);
-        Producto p8 = new Verdura(generarIdProducto(), "Lechuga", 900, 40, Medida.UNIDAD, true);
-        Producto p5 = new Limpieza(generarIdProducto(), "Detergente", 2500, 10, Medida.LITRO, false);
-        Producto p6 = new Limpieza(generarIdProducto(), "Cloro", 1500, 12, Medida.LITRO, true);
-        Producto p9 = new Limpieza(generarIdProducto(), "Jabon Liquido", 1800, 18, Medida.LITRO, false);
+        huboCambios |= agregarProductoMuestra("Leche Entera", 1200, 30,
+                "lacteo", Medida.LITRO, true) != null;
+        huboCambios |= agregarProductoMuestra("Yogur Natural", 800, 30,
+                "lacteo", Medida.UNIDAD, true) != null;
+        huboCambios |= agregarProductoMuestra("Queso Fresco", 3500, 20,
+                "lacteo", Medida.KILOGRAMO, true) != null;
+        huboCambios |= agregarProductoMuestra("Zanahoria", 500, 45,
+                "verdura", Medida.KILOGRAMO, false) != null;
+        huboCambios |= agregarProductoMuestra("Manzana Organica", 1200, 35,
+                "verdura", Medida.KILOGRAMO, true) != null;
+        huboCambios |= agregarProductoMuestra("Lechuga", 900, 45,
+                "verdura", Medida.UNIDAD, true) != null;
+        huboCambios |= agregarProductoMuestra("Detergente", 2500, 25,
+                "limpieza", Medida.LITRO, false) != null;
+        huboCambios |= agregarProductoMuestra("Cloro", 1500, 25,
+                "limpieza", Medida.LITRO, true) != null;
+        huboCambios |= agregarProductoMuestra("Jabon Liquido", 1800, 25,
+                "limpieza", Medida.LITRO, false) != null;
 
-        inv.agregarProducto(p1);
-        inv.agregarProducto(p2);
-        inv.agregarProducto(p3);
-        inv.agregarProducto(p4);
-        inv.agregarProducto(p5);
-        inv.agregarProducto(p6);
-        inv.agregarProducto(p7);
-        inv.agregarProducto(p8);
-        inv.agregarProducto(p9);
+        huboCambios |= agregarProductoMuestra("Leche Descremada", 1250, 45,
+                "lacteo", Medida.LITRO, true) != null;
+        huboCambios |= agregarProductoMuestra("Queso Gauda", 6800, 25,
+                "lacteo", Medida.KILOGRAMO, true) != null;
+        huboCambios |= agregarProductoMuestra("Mantequilla", 2200, 35,
+                "lacteo", Medida.UNIDAD, true) != null;
+        huboCambios |= agregarProductoMuestra("Crema de Leche", 1700, 35,
+                "lacteo", Medida.UNIDAD, true) != null;
+        huboCambios |= agregarProductoMuestra("Tomate", 1300, 60,
+                "verdura", Medida.KILOGRAMO, false) != null;
+        huboCambios |= agregarProductoMuestra("Papa", 1100, 60,
+                "verdura", Medida.KILOGRAMO, false) != null;
+        huboCambios |= agregarProductoMuestra("Cebolla", 1000, 50,
+                "verdura", Medida.KILOGRAMO, false) != null;
+        huboCambios |= agregarProductoMuestra("Platano", 1600, 45,
+                "verdura", Medida.KILOGRAMO, false) != null;
+        huboCambios |= agregarProductoMuestra("Palta", 4500, 35,
+                "verdura", Medida.KILOGRAMO, false) != null;
+        huboCambios |= agregarProductoMuestra("Naranja", 1500, 45,
+                "verdura", Medida.KILOGRAMO, false) != null;
+        huboCambios |= agregarProductoMuestra("Lavalozas", 1850, 35,
+                "limpieza", Medida.LITRO, false) != null;
+        huboCambios |= agregarProductoMuestra("Papel Higienico", 5200, 30,
+                "limpieza", Medida.UNIDAD, false) != null;
+        huboCambios |= agregarProductoMuestra("Pasta Dental", 2100, 30,
+                "limpieza", Medida.UNIDAD, false) != null;
+        huboCambios |= agregarProductoMuestra("Shampoo", 3900, 30,
+                "limpieza", Medida.UNIDAD, false) != null;
+        huboCambios |= agregarProductoMuestra("Esponjas", 900, 40,
+                "limpieza", Medida.UNIDAD, false) != null;
 
-        Comprador c1 = new Comprador(generarIdComprador(), "12345678-9", "Seba ruiz");
-        Comprador c2 = new Comprador(generarIdComprador(), "98765432-1", "Cristian ruiz");
-        Comprador c3 = new Comprador(generarIdComprador(), "11111111-1", "Santiago Farfan");
-        Comprador c4 = new Comprador(generarIdComprador(), "22222222-2", "Maria Gonzalez");
-        Comprador c5 = new Comprador(generarIdComprador(), "33333333-3", "Pedro Soto");
-        clientes.add(c1);
-        clientes.add(c2);
-        clientes.add(c3);
-        clientes.add(c4);
-        clientes.add(c5);
+        agregarCompradorMuestra("12345678-9", "Seba ruiz");
+        agregarCompradorMuestra("98765432-1", "Cristian ruiz");
+        agregarCompradorMuestra("11111111-1", "Santiago Farfan");
+        agregarCompradorMuestra("22222222-2", "Maria Gonzalez");
+        agregarCompradorMuestra("33333333-3", "Pedro Soto");
+        agregarCompradorMuestra("14234567-8", "Valentina Soto");
+        agregarCompradorMuestra("16345678-9", "Diego Muñoz");
+        agregarCompradorMuestra("17456789-0", "Camila Rojas");
+        agregarCompradorMuestra("18567890-1", "Matías Araya");
+        agregarCompradorMuestra("19678901-2", "Fernanda Lagos");
+        agregarCompradorMuestra("20789012-3", "Nicolás Vera");
+        agregarCompradorMuestra("21890123-4", "Javiera Contreras");
+        agregarCompradorMuestra("22901234-5", "Tomás Herrera");
+        agregarCompradorMuestra("23012345-6", "Antonia Silva");
+        agregarCompradorMuestra("24123456-7", "Benjamín Reyes");
+        huboCambios |= clientes.size() > compradoresIniciales;
 
-        crearBoletaPrecargada(c1, CategoriaOferta.REBAJA_PORCENTUAL, p1, 2);
-        crearBoletaPrecargada(c2, CategoriaOferta.DOS_POR_UNO, p3, 4);
-        crearBoletaPrecargada(c3, CategoriaOferta.REBAJA_PORCENTUAL, p5, 1);
-        crearBoletaPrecargada(c1, CategoriaOferta.DOS_POR_UNO, p6, 2);
-        crearBoletaPrecargada(c4, CategoriaOferta.REBAJA_PORCENTUAL, p2, 3);
-        crearBoletaPrecargada(c5, CategoriaOferta.REBAJA_PORCENTUAL, p4, 2);
-        crearBoletaPrecargada(c2, CategoriaOferta.DOS_POR_UNO, p8, 6);
-        crearBoletaPrecargada(c3, CategoriaOferta.REBAJA_PORCENTUAL, p9, 2);
+        huboCambios |= crearBoletaPrecargada("MUESTRA-001", "14234567-8",
+                new String[]{"Leche Descremada", "Crema de Leche", "Platano"}, new int[]{2, 1, 3});
+        huboCambios |= crearBoletaPrecargada("MUESTRA-002", "16345678-9",
+                new String[]{"Tomate", "Papa", "Cebolla"}, new int[]{3, 3, 2});
+        huboCambios |= crearBoletaPrecargada("MUESTRA-003", "17456789-0",
+                new String[]{"Queso Gauda", "Mantequilla", "Yogur Natural"}, new int[]{1, 1, 2});
+        huboCambios |= crearBoletaPrecargada("MUESTRA-004", "18567890-1",
+                new String[]{"Lavalozas", "Papel Higienico", "Esponjas"}, new int[]{1, 2, 2});
+        huboCambios |= crearBoletaPrecargada("MUESTRA-005", "19678901-2",
+                new String[]{"Palta", "Tomate", "Naranja"}, new int[]{2, 2, 4});
+        huboCambios |= crearBoletaPrecargada("MUESTRA-006", "20789012-3",
+                new String[]{"Shampoo", "Pasta Dental", "Detergente"}, new int[]{1, 2, 1});
+        huboCambios |= crearBoletaPrecargada("MUESTRA-007", "21890123-4",
+                new String[]{"Leche Entera", "Queso Fresco", "Manzana Organica"}, new int[]{2, 1, 2});
+        huboCambios |= crearBoletaPrecargada("MUESTRA-008", "22901234-5",
+                new String[]{"Zanahoria", "Lechuga", "Platano"}, new int[]{4, 2, 3});
+        huboCambios |= crearBoletaPrecargada("MUESTRA-009", "23012345-6",
+                new String[]{"Crema de Leche", "Yogur Natural", "Naranja"}, new int[]{2, 3, 3});
+        huboCambios |= crearBoletaPrecargada("MUESTRA-010", "24123456-7",
+                new String[]{"Cloro", "Lavalozas", "Papel Higienico"}, new int[]{1, 1, 2});
 
-        System.out.println("Datos precargados correctamente.");
+        if (huboCambios) {
+            getGuardador().guardarDatos();
+            System.out.println("Se agregaron los datos de ejemplo que faltaban.");
+        }
     }
 
-    private void crearBoletaPrecargada(Comprador comprador,
-                                       CategoriaOferta oferta, Producto producto, int cantidad) {
-        if (producto != null && producto.getStock() >= cantidad) {
-            Boleta boleta = new Boleta(generarIdBoleta(), comprador, oferta);
-            boleta.agregarProducto(producto, cantidad);
-            boleta.procesarPago();
-            boletas.add(boleta);
+    private Producto agregarProductoMuestra(String nombre, double precio, int stock,
+            String tipo, Medida unidad, boolean atributo) {
+        if (buscarProductoPorNombre(nombre) != null) return null;
+
+        String id;
+        do {
+            id = generarIdProducto();
+        } while (inv.buscarProductoPorId(id) != null);
+
+        Producto producto;
+        if ("lacteo".equals(tipo)) {
+            producto = new Lacteo(id, nombre, precio, stock, unidad, atributo);
+        } else if ("verdura".equals(tipo)) {
+            producto = new Verdura(id, nombre, precio, stock, unidad, atributo);
+        } else {
+            producto = new Limpieza(id, nombre, precio, stock, unidad, atributo);
         }
+        inv.agregarProducto(producto);
+        return producto;
+    }
+
+    private Producto buscarProductoPorNombre(String nombre) {
+        String nombreBuscado = normalizarNombre(nombre);
+        for (Producto producto : inv.getMapaProductos().values()) {
+            if (normalizarNombre(producto.getDenominacion()).equals(nombreBuscado)) return producto;
+        }
+        return null;
+    }
+
+    private String normalizarNombre(String texto) {
+        return Normalizer.normalize(texto, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT).trim();
+    }
+
+    private Comprador agregarCompradorMuestra(String rut, String nombre) {
+        Comprador existente = buscarCompradorPorRut(rut);
+        if (existente != null) return existente;
+
+        String id;
+        do {
+            id = generarIdComprador();
+        } while (buscarCompradorPorId(id) != null);
+        Comprador comprador = new Comprador(id, rut, nombre);
+        clientes.add(comprador);
+        return comprador;
+    }
+
+    private Comprador buscarCompradorPorId(String id) {
+        for (Comprador comprador : clientes) {
+            if (comprador.getIdComprador().equalsIgnoreCase(id)) return comprador;
+        }
+        return null;
+    }
+
+    private boolean crearBoletaPrecargada(String id, String rutComprador,
+            String[] nombresProductos, int[] cantidades) {
+        for (Boleta existente : boletas) {
+            if (existente.getIdBoleta().equalsIgnoreCase(id)) return false;
+        }
+
+        Comprador comprador = buscarCompradorPorRut(rutComprador);
+        if (comprador == null || nombresProductos.length != cantidades.length) return false;
+
+        Map<Producto, Integer> compra = new HashMap<>();
+        for (int i = 0; i < nombresProductos.length; i++) {
+            Producto producto = buscarProductoPorNombre(nombresProductos[i]);
+            if (producto == null || cantidades[i] <= 0 || producto.getStock() < cantidades[i]) {
+                return false;
+            }
+            compra.put(producto, cantidades[i]);
+        }
+
+        Boleta boleta = new Boleta(id, comprador);
+        for (Map.Entry<Producto, Integer> linea : compra.entrySet()) {
+            boleta.agregarProducto(linea.getKey(), linea.getValue());
+        }
+        boleta.procesarPago();
+        boletas.add(boleta);
+        return true;
     }
 
     public void iniciarMenu() {
@@ -391,7 +518,7 @@ public class ControladorSupermercado {
 
             throw new StockInsuficienteException(producto.getStock(), cantidad);
         }
-        Boleta boleta = new Boleta(generarIdBoleta(), comprador, CategoriaOferta.REBAJA_PORCENTUAL);
+        Boleta boleta = new Boleta(generarIdBoleta(), comprador);
         boleta.agregarProducto(producto, cantidad);
         boleta.procesarPago();
         boletas.add(boleta);

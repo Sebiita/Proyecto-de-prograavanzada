@@ -1,7 +1,8 @@
 package supermercado;
 
 import supermercado.sistema.ControladorSupermercado;
-import supermercado.ui.vistas.InicioVista;
+import supermercado.ui.Estilo;
+import supermercado.ui.vistas.AccesoVista;
 import javax.swing.SwingUtilities;
 
 public class Main {
@@ -10,17 +11,14 @@ public class Main {
         ControladorSupermercado controlador = new ControladorSupermercado();
 
         controlador.getGuardador().cargarDatos();
-
-        if (controlador.getInventarioTienda().getMapaProductos().isEmpty()
-                && controlador.getListaCompradores().isEmpty()) {
-            controlador.precargarDatos();
-        }
+        controlador.precargarDatos();
+        Estilo.aplicarTema();
 
         if (args.length > 0 && "--consola".equalsIgnoreCase(args[0])) {
 
             controlador.iniciarMenu();
         } else {
-            SwingUtilities.invokeLater(() -> new InicioVista(controlador).mostrar());
+            SwingUtilities.invokeLater(() -> new AccesoVista(controlador).mostrar());
         }
     }
 }

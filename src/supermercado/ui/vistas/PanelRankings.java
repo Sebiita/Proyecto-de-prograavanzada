@@ -14,13 +14,14 @@ import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.JPanel;
+import javax.swing.JComponent;
 import javax.swing.table.DefaultTableModel;
 
 @SuppressWarnings({"serial", "this-escape"})
 public class PanelRankings extends PanelBase {
 
     private final DefaultTableModel modeloProductos = new DefaultTableModel(
-            new Object[]{"Puesto", "Producto", "Vendidos", "Valor de ranking"}, 0) {
+            new Object[]{"Puesto", "Producto", "Unidades vendidas", "Compradores", "Ingresos estimados"}, 0) {
         @Override public boolean isCellEditable(int fila, int columna) { return false; }
     };
     private final DefaultTableModel modeloCompradores = new DefaultTableModel(
@@ -28,14 +29,17 @@ public class PanelRankings extends PanelBase {
         @Override public boolean isCellEditable(int fila, int columna) { return false; }
     };
     private final DefaultCategoryDataset datosProductos = new DefaultCategoryDataset();
+    private final DefaultCategoryDataset unidadesProductos = new DefaultCategoryDataset();
     private final DefaultCategoryDataset datosCompradores = new DefaultCategoryDataset();
 
     public PanelRankings(ServicioSupermercadoUI servicio) {
         super(servicio);
-        add(encabezado("Rankings", "Productos por ventas estimadas y compradores por total gastado."),
+        add(encabezado("Informes y rankings", "Ventas por producto, cantidad de compradores y gasto de clientes."),
                 BorderLayout.NORTH);
 
         JTabbedPane pestañas = new JTabbedPane();
+        pestañas.setBackground(Estilo.FONDO);
+        pestañas.setForeground(Estilo.TEXTO);
         pestañas.addTab("Productos", crearPestañaProductos());
         pestañas.addTab("Compradores", crearPestañaCompradores());
         add(pestañas, BorderLayout.CENTER);
@@ -51,11 +55,25 @@ public class PanelRankings extends PanelBase {
         Estilo.tabla(tabla);
         JScrollPane desplazamiento = new JScrollPane(tabla);
 
-        ChartPanel grafico = new ChartPanel(ChartFactory.createBarChart(
-                "Ranking de productos", "Producto", "Valor de ranking ($)", datosProductos));
-        grafico.setPreferredSize(new Dimension(900, 280));
+        var graficoIngresos = ChartFactory.createBarChart(
+                "Ingresos estimados por producto", "Producto", "Ingresos ($)", datosProductos);
+        Estilo.temaGrafico(graficoIngresos, Estilo.TURQUESA);
+        ChartPanel ingresos = new ChartPanel(graficoIngresos);
+        ingresos.setBackground(Estilo.BLANCO);
+        ingresos.setPreferredSize(new Dimension(900, 280));
+        var graficoUnidades = ChartFactory.createBarChart(
+                "Unidades vendidas", "Producto", "Unidades", unidadesProductos);
+        Estilo.temaGrafico(graficoUnidades, Estilo.NARANJA);
+        ChartPanel unidades = new ChartPanel(graficoUnidades);
+        unidades.setBackground(Estilo.BLANCO);
+        unidades.setPreferredSize(new Dimension(900, 280));
+        JTabbedPane graficos = new JTabbedPane();
+        graficos.setBackground(Estilo.FONDO);
+        graficos.setForeground(Estilo.TEXTO);
+        graficos.addTab("Ingresos", ingresos);
+        graficos.addTab("Más vendidos", unidades);
 
-        return crearPanelDividido(desplazamiento, grafico);
+        return crearPanelDividido(desplazamiento, graficos);
     }
 
     private JPanel crearPestañaCompradores() {
@@ -63,14 +81,17 @@ public class PanelRankings extends PanelBase {
         Estilo.tabla(tabla);
         JScrollPane desplazamiento = new JScrollPane(tabla);
 
-        ChartPanel grafico = new ChartPanel(ChartFactory.createBarChart(
-                "Gastos por comprador", "Comprador", "Total gastado ($)", datosCompradores));
+        var graficoGastos = ChartFactory.createBarChart(
+                "Gastos por comprador", "Comprador", "Total gastado ($)", datosCompradores);
+        Estilo.temaGrafico(graficoGastos, Estilo.AZUL_MEDIO);
+        ChartPanel grafico = new ChartPanel(graficoGastos);
+        grafico.setBackground(Estilo.BLANCO);
         grafico.setPreferredSize(new Dimension(900, 280));
 
         return crearPanelDividido(desplazamiento, grafico);
     }
 
-    private JPanel crearPanelDividido(JScrollPane tabla, ChartPanel grafico) {
+    private JPanel crearPanelDividido(JScrollPane tabla, JComponent grafico) {
         JSplitPane division = new JSplitPane(JSplitPane.VERTICAL_SPLIT, tabla, grafico);
         division.setResizeWeight(0.42);
         division.setBorder(null);
@@ -83,15 +104,24 @@ public class PanelRankings extends PanelBase {
     private void cargarRankingProductos() {
         modeloProductos.setRowCount(0);
         datosProductos.clear();
+        unidadesProductos.clear();
+        var clientesPorProducto = servicio.clientesPorProducto();
 
         int puesto = 1;
         for (Producto producto : servicio.productosRankeados()) {
             double valorRanking = producto.obtenerCriterioRanking();
             modeloProductos.addRow(new Object[]{puesto, producto.getDenominacion(),
-                producto.getVendidos(), String.format("$%,.0f", valorRanking)});
+                producto.getVendidos(), clientesPorProducto.getOrDefault(producto.getIdProducto(), 0),
+                String.format("$%,.0f", valorRanking)});
             datosProductos.addValue(valorRanking, "Valor de ranking",
                     producto.getDenominacion() + " (" + producto.getIdProducto() + ")");
             puesto++;
+        }
+        var masVendidos = servicio.productos();
+        masVendidos.sort((primero, segundo) -> Integer.compare(segundo.getVendidos(), primero.getVendidos()));
+        for (Producto producto : masVendidos) {
+            unidadesProductos.addValue(producto.getVendidos(), "Unidades",
+                    producto.getDenominacion() + " (" + producto.getIdProducto() + ")");
         }
     }
 

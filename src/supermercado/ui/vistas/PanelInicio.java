@@ -28,15 +28,14 @@ public class PanelInicio extends PanelBase {
     private final JLabel ventas = new JLabel();
     private final JLabel recaudado = new JLabel();
 
-    public PanelInicio(ServicioSupermercadoUI servicio, Consumer<String> navegar) {
+    public PanelInicio(ServicioSupermercadoUI servicio, Consumer<String> navegar, String saludo) {
         super(servicio);
         JPanel encabezadoInicio = new JPanel(new BorderLayout(0, 5));
         encabezadoInicio.setOpaque(false);
         JLabel tituloInicio = new JLabel("Resumen general", JLabel.CENTER);
         tituloInicio.setFont(Estilo.FUENTE_TITULO);
         tituloInicio.setForeground(Estilo.AZUL);
-        JLabel descripcionInicio = new JLabel(
-                "Una vista rápida de la actividad del supermercado.", JLabel.CENTER);
+        JLabel descripcionInicio = new JLabel(saludo, JLabel.CENTER);
         descripcionInicio.setFont(Estilo.FUENTE_SUBTITULO);
         descripcionInicio.setForeground(Estilo.TEXTO_SUAVE);
         encabezadoInicio.add(tituloInicio, BorderLayout.NORTH);
@@ -63,10 +62,14 @@ public class PanelInicio extends PanelBase {
 
         JPanel accesos = new JPanel(new GridLayout(1, 4, 10, 0));
         accesos.setOpaque(false);
-        accesos.add(acceso("Revisar inventario", "Consultar stock y productos", "productos", navegar));
-        accesos.add(acceso("Administrar compradores", "Agregar y buscar clientes", "compradores", navegar));
-        accesos.add(acceso("Registrar una venta", "Crear boleta y descontar stock", "ventas", navegar));
-        accesos.add(acceso("Ver rankings", "Productos y compradores destacados", "rankings", navegar));
+        accesos.add(acceso("Revisar inventario", "Consultar stock y productos", "productos",
+                Estilo.colorSuave(Estilo.TURQUESA), navegar));
+        accesos.add(acceso("Administrar compradores", "Revisar perfiles e historial", "compradores",
+                Estilo.colorSuave(Estilo.AZUL_MEDIO), navegar));
+        accesos.add(acceso("Ver boletas", "Consultar detalle de ventas", "ventas",
+                Estilo.colorSuave(Estilo.AMARILLO), navegar));
+        accesos.add(acceso("Ver informes", "Ventas, clientes y rankings", "rankings",
+                Estilo.colorSuave(Estilo.NARANJA), navegar));
         centro.add(metricas, BorderLayout.NORTH);
         centro.add(recientes, BorderLayout.CENTER);
         centro.add(accesos, BorderLayout.SOUTH);
@@ -75,6 +78,12 @@ public class PanelInicio extends PanelBase {
 
     private JPanel metrica(String titulo, JLabel valor, Color color) {
         JPanel panel = tarjeta();
+        panel.setBackground(Estilo.colorSuave(color));
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Estilo.SUAVE),
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createMatteBorder(0, 5, 0, 0, color),
+                        BorderFactory.createEmptyBorder(14, 12, 14, 12))));
         panel.setPreferredSize(new Dimension(120, 112));
         JLabel etiqueta = new JLabel(titulo);
         etiqueta.setFont(Estilo.FUENTE_ETIQUETA);
@@ -86,9 +95,9 @@ public class PanelInicio extends PanelBase {
         return panel;
     }
 
-    private JButton acceso(String titulo, String detalle, String vista, Consumer<String> navegar) {
-        JButton boton = Estilo.boton("<html><b>" + titulo + "</b><br>" + detalle + "</html>",
-                Estilo.BLANCO);
+    private JButton acceso(String titulo, String detalle, String vista, Color fondo,
+            Consumer<String> navegar) {
+        JButton boton = Estilo.boton("<html><b>" + titulo + "</b><br>" + detalle + "</html>", fondo);
         boton.setHorizontalAlignment(JButton.LEFT);
         boton.setVerticalAlignment(JButton.TOP);
         boton.setBorder(BorderFactory.createCompoundBorder(

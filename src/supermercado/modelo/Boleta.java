@@ -5,13 +5,15 @@ import supermercado.excepciones.DatoInvalidoException;
 import supermercado.util.Validador;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class Boleta implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
     private static final double REBAJA_PORCENTUAL = 0.10;
-    private static final double DESCUENTO_DOS_POR_UNO = 0.50;
+    private static final double MINIMO_REBAJA_PORCENTUAL = 15000;
 
     private String idBoleta;
     private Comprador comprador;
@@ -19,13 +21,66 @@ public class Boleta implements Serializable {
     private double totalPagar;
     private CategoriaOferta categoriaOferta;
 
-    public Boleta(String idBoleta, Comprador comprador, CategoriaOferta categoriaOferta) {
+    public static final class EvaluacionOferta {
+        private final CategoriaOferta categoria;
+        private final double subtotal;
+        private final double descuento;
+        private final double total;
+
+        private EvaluacionOferta(CategoriaOferta categoria, double subtotal, double descuento) {
+            this.categoria = categoria;
+            this.subtotal = subtotal;
+            this.descuento = descuento;
+            this.total = subtotal - descuento;
+        }
+
+        public CategoriaOferta getCategoria() { return categoria; }
+        public double getSubtotal() { return subtotal; }
+        public double getDescuento() { return descuento; }
+        public double getTotal() { return total; }
+    }
+
+    public static EvaluacionOferta evaluarOferta(Map<Producto, Integer> productos) {
+        double subtotal = 0;
+        double descuentoDosPorUno = 0;
+
+        for (Map.Entry<Producto, Integer> linea : productos.entrySet()) {
+            Producto producto = linea.getKey();
+            Integer cantidad = linea.getValue();
+            if (producto == null || cantidad == null || cantidad <= 0) {
+                throw new DatoInvalidoException("Revise los productos y cantidades del carrito.");
+            }
+            double precio = producto.calcularPrecio();
+            subtotal += precio * cantidad;
+            descuentoDosPorUno += (cantidad / 2) * precio;
+        }
+
+        double descuentoPorcentaje = subtotal >= MINIMO_REBAJA_PORCENTUAL
+                ? subtotal * REBAJA_PORCENTUAL : 0;
+        boolean dosPorUnoDisponible = descuentoDosPorUno > 0;
+        boolean rebajaDisponible = descuentoPorcentaje > 0;
+
+        if (dosPorUnoDisponible && rebajaDisponible) {
+            if (descuentoDosPorUno <= descuentoPorcentaje) {
+                return new EvaluacionOferta(CategoriaOferta.DOS_POR_UNO, subtotal, descuentoDosPorUno);
+            }
+            return new EvaluacionOferta(CategoriaOferta.REBAJA_PORCENTUAL, subtotal, descuentoPorcentaje);
+        }
+        if (dosPorUnoDisponible) {
+            return new EvaluacionOferta(CategoriaOferta.DOS_POR_UNO, subtotal, descuentoDosPorUno);
+        }
+        if (rebajaDisponible) {
+            return new EvaluacionOferta(CategoriaOferta.REBAJA_PORCENTUAL, subtotal, descuentoPorcentaje);
+        }
+        return new EvaluacionOferta(CategoriaOferta.SIN_OFERTA, subtotal, 0);
+    }
+
+    public Boleta(String idBoleta, Comprador comprador) {
         Validador.validarNoVacio(idBoleta, "El ID de la boleta no puede ser vacío.");
-        Validador.validarNoNulo(categoriaOferta, "La categoría de oferta es obligatoria.");
 
         this.idBoleta = idBoleta;
         this.comprador = comprador;
-        this.categoriaOferta = categoriaOferta;
+        this.categoriaOferta = CategoriaOferta.SIN_OFERTA;
         this.listaCompra = new ArrayList<>();
         this.totalPagar = 0.0;
     }
@@ -47,23 +102,16 @@ public class Boleta implements Serializable {
             throw new DatoInvalidoException("No se puede procesar una boleta sin productos.");
         }
 
-        double suma = 0;
+        Map<Producto, Integer> cantidades = new LinkedHashMap<>();
         int i = 0;
         while (i < listaCompra.size()) {
-            suma = suma + listaCompra.get(i).calcularPrecio();
+            cantidades.merge(listaCompra.get(i), 1, Integer::sum);
             i = i + 1;
         }
 
-        double rebaja = 0;
-        if (categoriaOferta == CategoriaOferta.REBAJA_PORCENTUAL) {
-            rebaja = suma * REBAJA_PORCENTUAL;
-        } else if (categoriaOferta == CategoriaOferta.DOS_POR_UNO) {
-            int pares = listaCompra.size() / 2;
-            double precioUnitarioPromedio = suma / listaCompra.size();
-            rebaja = pares * precioUnitarioPromedio * DESCUENTO_DOS_POR_UNO;
-        }
-
-        this.totalPagar = suma - rebaja;
+        EvaluacionOferta evaluacion = evaluarOferta(cantidades);
+        this.categoriaOferta = evaluacion.getCategoria();
+        this.totalPagar = evaluacion.getTotal();
 
         i = 0;
         while (i < listaCompra.size()) {
@@ -103,5 +151,4 @@ public class Boleta implements Serializable {
     public void setTotalPagar(double totalPagar) { this.totalPagar = totalPagar; }
 
     public CategoriaOferta getCategoriaOferta() { return categoriaOferta; }
-    public void setCategoriaOferta(CategoriaOferta categoriaOferta) { this.categoriaOferta = categoriaOferta; }
 }
